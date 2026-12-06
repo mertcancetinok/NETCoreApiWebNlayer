@@ -1,5 +1,6 @@
 using App.Repositories;
 using App.Repositories.Extensions;
+using App.Services.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,7 @@ builder.Services.AddOpenApi();
 
 
 builder.Services.AddRepositories(builder.Configuration);
+builder.Services.AddServices();
 
 var app = builder.Build();
 
