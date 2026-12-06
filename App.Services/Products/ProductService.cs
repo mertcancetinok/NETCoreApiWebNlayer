@@ -18,12 +18,12 @@ namespace App.Services.Products
         {
             var product = await productRepository.GetByIdAsync(id);
 
-            if(product is null)
+            if (product is null)
             {
-               ServiceResult<ProductDto>.Fail($"Product with id {id} not found", HttpStatusCode.NotFound);
+                return ServiceResult<ProductDto>.Fail($"Product with id {id} not found", HttpStatusCode.NotFound);
             }
 
-            var productDto = new ProductDto(product!.Id, product.Name, product.Price, product.Stock);
+            var productDto = new ProductDto(product.Id, product.Name, product.Price, product.Stock);
             return ServiceResult<ProductDto>.Success(productDto);
 
         }
