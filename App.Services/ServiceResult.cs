@@ -14,6 +14,8 @@ namespace App.Services
         [JsonIgnore] public bool IsFail => !IsSuccess;
         [JsonIgnore] public HttpStatusCode Status { get; set; }
 
+        [JsonIgnore] public string? UrlAsCreated { get; set; }
+
         //Static factory methods
         public static ServiceResult<T> Success(T data, HttpStatusCode status = HttpStatusCode.OK)
         {
@@ -21,6 +23,16 @@ namespace App.Services
             {
                 Data = data,
                 Status = status
+            };
+        }
+
+        public static ServiceResult<T> SuccessAsCreated(T data, string UrlAsCreated)
+        {
+            return new ServiceResult<T>()
+            {
+                Data = data,
+                Status = HttpStatusCode.Created,
+                UrlAsCreated = UrlAsCreated
             };
         }
 
