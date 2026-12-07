@@ -1,3 +1,4 @@
+using App.API.Helpers;
 using App.Repositories;
 using App.Repositories.Extensions;
 using App.Services.Extensions;
@@ -9,8 +10,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-
+builder.Services.AddOpenApi(options =>
+{
+    options.AddOperationTransformer<IntegerPathParameterTransformer>();
+});
 
 builder.Services.AddRepositories(builder.Configuration);
 builder.Services.AddServices();
@@ -21,6 +24,10 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "API v1");
+    });
 }
 
 app.UseHttpsRedirection();
