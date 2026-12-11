@@ -5,7 +5,7 @@ using App.Services.Products.Update;
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
-
+using App.Services.Products.UpdateStock;
 
 namespace App.Services.Products
 {
@@ -24,20 +24,19 @@ namespace App.Services.Products
                                 .Skip((pageNumber - 1) * pageSize)
                                 .Take(pageSize)
                                 .ToListAsync();
-            
+
             #region manuel mapping
             //var productDtos = products.Select(p => new ProductDto(p.Id, p.Name, p.Price, p.Stock)).ToList();
             #endregion
 
             var productDtos = mapper.Map<List<ProductDto>>(products);
 
-
             return ServiceResult<List<ProductDto>>.Success(productDtos);
         }
         public async Task<ServiceResult<List<ProductDto>>> GetTopPriceProductsAsync(int count)
         {
             var products = await productRepository.GetTopPriceProductsAsync(count);
-            var productDtos = products.Select(p => new ProductDto(p.Id, p.Name, p.Price, p.Stock)).ToList();
+            var productDtos = mapper.Map<List<ProductDto>>(products);
             return ServiceResult<List<ProductDto>>.Success(productDtos);
         }
 
@@ -57,16 +56,11 @@ namespace App.Services.Products
 
         public async Task<ServiceResult<CreateProductResponse>> CreateAsync(CreateProductRequest request)
         {
-            var anyProduct = await productRepository.Where(x => x.Name == request.Name).AnyAsync();
-            
-            if (anyProduct) return ServiceResult<CreateProductResponse>.Fail($"Product with name {request.Name} already exists", HttpStatusCode.Conflict);
+            var isProductNameExist = await productRepository.Where(x => x.Name == request.Name).AnyAsync();
 
-            var product = new Product()
-            {
-                Name = request.Name,
-                Price = request.Price,
-                Stock = request.Stock
-            };
+            if (isProductNameExist) return ServiceResult<CreateProductResponse>.Fail($"Product with name {request.Name} already exists", HttpStatusCode.Conflict);
+
+            var product = mapper.Map<Product>(request);
 
             await productRepository.AddAsync(product);
             await unitOfWork.SaveChangesAsync();
@@ -83,9 +77,11 @@ namespace App.Services.Products
                 return ServiceResult.Fail($"Product with id {id} not found", HttpStatusCode.NotFound);
             }
 
-            product.Name = request.Name;
-            product.Price = request.Price;
-            product.Stock = request.Stock;
+            var isProductNameExist = await productRepository.Where(x => x.Name == request.Name && x.Id != product.Id).AnyAsync();
+
+            if (isProductNameExist) return ServiceResult.Fail($"Product with name {request.Name} already exists", HttpStatusCode.Conflict);
+
+            mapper.Map(request, product);
 
             productRepository.Update(product);
             await unitOfWork.SaveChangesAsync();

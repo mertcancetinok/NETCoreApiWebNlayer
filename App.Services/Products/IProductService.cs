@@ -3,6 +3,7 @@ using App.Services.Products.Update;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using App.Services.Products.UpdateStock;
 
 namespace App.Services.Products
 {
