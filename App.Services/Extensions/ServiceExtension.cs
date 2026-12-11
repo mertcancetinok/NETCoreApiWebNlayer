@@ -14,6 +14,7 @@ namespace App.Services.Extensions
             services.AddScoped<IProductService, ProductService>();
             services.AddFluentValidation();
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+            services.AddAutoMapper(cfg => { }, Assembly.GetExecutingAssembly());
             return services;
         }
     }

@@ -1,14 +1,15 @@
 ﻿using App.Repositories.Products;
+using App.Services.Products.Update;
 using FluentValidation;
 
-namespace App.Services.Products
+namespace App.Services.Products.Update
 {
-    public class CreateProductRequestValidator:AbstractValidator<CreateProductRequest>
+    public class UpdateProductRequestValidator:AbstractValidator<UpdateProductRequest>
     {
-        private readonly IProductRepository _productRepository;
-        public CreateProductRequestValidator(IProductRepository productRepository)
+        //private readonly IProductRepository _productRepository;
+        public UpdateProductRequestValidator(IProductRepository productRepository)
         {
-            _productRepository = productRepository;
+            //_productRepository = productRepository;
             RuleFor(x => x.Name)
                 .NotEmpty().WithMessage("Product name is required.")
                 .Length(3, 10).WithMessage("Product name must be between 3 and 10 characters.");

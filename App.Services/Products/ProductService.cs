@@ -1,17 +1,20 @@
 using App.Repositories;
 using App.Repositories.Products;
+using App.Services.Products.Create;
+using App.Services.Products.Update;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 
 
 namespace App.Services.Products
 {
-    public class ProductService(IProductRepository productRepository,IUnitOfWork unitOfWork): IProductService
+    public class ProductService(IProductRepository productRepository, IUnitOfWork unitOfWork, IMapper mapper) : IProductService
     {
         public async Task<ServiceResult<List<ProductDto>>> GetAllListAsync()
         {
             var products = await productRepository.GetAll().ToListAsync();
-            var productDtos = products.Select(p => new ProductDto(p.Id, p.Name, p.Price, p.Stock)).ToList();
+            var productDtos = mapper.Map<List<ProductDto>>(products);
             return ServiceResult<List<ProductDto>>.Success(productDtos);
         }
 
@@ -21,8 +24,14 @@ namespace App.Services.Products
                                 .Skip((pageNumber - 1) * pageSize)
                                 .Take(pageSize)
                                 .ToListAsync();
+            
+            #region manuel mapping
+            //var productDtos = products.Select(p => new ProductDto(p.Id, p.Name, p.Price, p.Stock)).ToList();
+            #endregion
 
-            var productDtos = products.Select(p => new ProductDto(p.Id, p.Name, p.Price, p.Stock)).ToList();
+            var productDtos = mapper.Map<List<ProductDto>>(products);
+
+
             return ServiceResult<List<ProductDto>>.Success(productDtos);
         }
         public async Task<ServiceResult<List<ProductDto>>> GetTopPriceProductsAsync(int count)
@@ -41,7 +50,7 @@ namespace App.Services.Products
                 return ServiceResult<ProductDto?>.Fail($"Product with id {id} not found", HttpStatusCode.NotFound);
             }
 
-            var productDto = new ProductDto(product.Id, product.Name, product.Price, product.Stock);
+            var productDto = mapper.Map<ProductDto>(product);
             return ServiceResult<ProductDto?>.Success(productDto);
 
         }
