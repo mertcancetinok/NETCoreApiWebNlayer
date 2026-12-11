@@ -3,6 +3,7 @@ using App.Repositories.Categories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using App.Repositories.Interceptors;
 
 namespace App.Repositories.Extensions
 {
@@ -18,6 +19,8 @@ namespace App.Repositories.Extensions
                 {
                     sqlServerOptionsAction.MigrationsAssembly(typeof(RepositoryAssembly).Assembly.FullName);
                 });
+
+                options.AddInterceptors(new AuditDbContextInterceptor());
 
             });
 
