@@ -15,5 +15,9 @@ public class UpdateProductRequestValidator : AbstractValidator<UpdateProductRequ
 
         RuleFor(x => x.Stock)
             .InclusiveBetween(0, 100).WithMessage("Product stock must be between 0 and 100.");
+
+        RuleFor(x => x.CategoryId)
+            .GreaterThan(0).WithMessage("Category id is required.");
+
     }
 }

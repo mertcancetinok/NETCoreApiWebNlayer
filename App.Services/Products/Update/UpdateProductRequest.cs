@@ -3,6 +3,7 @@
 public record UpdateProductRequest(
         string Name,
         decimal Price,
-        int Stock
+        int Stock,
+        int CategoryId
     );
 
